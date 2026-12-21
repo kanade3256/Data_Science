@@ -38,4 +38,4 @@
 
 ## 分析記録と発表準備
 
-- PowerPointの作成に入る前に、それまでに実施した作業と分析結果を `result/report.md` に文章でまとめる。
+- PowerPointの作成に入る前に、それまでに実施した作業と分析結果を `results/report.md` に文章でまとめる。
