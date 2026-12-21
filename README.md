@@ -27,6 +27,27 @@ IBMの公開データ「Telco Customer Churn」を使い、契約期間・契約
 3. **施策の対象を決める。** 適合率・再現率・F1・ROC-AUCを比較する。判定のしきい値を変え、解約者の見逃しと継続者への配布件数を比べてから、選んだモデルとしきい値を最終評価する。
 4. **結果を解釈する。** 特徴量重要度や決定木の分岐から解約しやすい顧客の特徴を整理し、引き止め策を提案する。施策が実際に解約を減らすかは別途検証する。
 
+## STEP 2の再現手順
+
+WindowsのPowerShellでプロジェクト直下から実行する。検証環境はPython 3.11。CSVはGitの管理対象外なので、初回のみ取得する。
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+curl.exe -fL https://www.kaggle.com/api/v1/datasets/download/blastchar/telco-customer-churn -o data/telco.zip
+Expand-Archive -LiteralPath data/telco.zip -DestinationPath data
+```
+
+VS CodeのJupyter拡張などで [01_データ理解と探索](notebooks/01_データ理解と探索.ipynb) を開き、カーネルに `.venv` を選んで上から全セルを実行する。分割はメモリ上で行う。同じ顧客を同じグループに分けるため、元CSVの行順を維持する。
+
+| 保存先 | 内容 |
+|---|---|
+| `data/` | 元データの WA_Fn-UseC_-Telco-Customer-Churn.csv |
+| `notebooks/` | 01でデータ理解と探索、02で前処理とモデル比較、03で結果の解釈と施策検討 |
+| `results/` | [分析記録](results/report.md)。グラフは `figures/`、比較結果は `model_comparison.csv` に保存予定 |
+| `docs/講義資料/` | 講義資料（ローカルのみ） |
+| `ppt/` | STEP 8で作成する顧客離反予測.pptx |
+
 ## データ・参考資料
 
 - [Kaggle｜Telco Customer Churn](https://www.kaggle.com/datasets/blastchar/telco-customer-churn)
