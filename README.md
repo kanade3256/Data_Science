@@ -29,7 +29,30 @@ IBMの公開データ「Telco Customer Churn」を使い、契約期間・契約
 
 ## STEP 2〜6の再現手順
 
-WindowsのPowerShellでプロジェクト直下から実行する。検証環境はPython 3.11。CSVはGitの管理対象外なので、初回のみ取得する。
+プロジェクト直下から実行する。検証環境はPython 3.11（Windowsで作成し、macOSで再実行して確認済み）。CSVはGitの管理対象外なので、初回のみ取得する。
+
+### macOS
+
+LightGBMとXGBoostがOpenMPを必要とするため、先にHomebrewで `libomp` を入れる。Python 3.11は `uv` で用意する（`pip` と `python3.11 -m venv` でも可）。
+
+```bash
+brew install libomp
+uv venv --python 3.11 .venv
+uv pip install --python .venv/bin/python -r requirements.txt
+curl -fL https://www.kaggle.com/api/v1/datasets/download/blastchar/telco-customer-churn -o data/telco.zip
+unzip data/telco.zip -d data
+shasum -a 256 data/WA_Fn-UseC_-Telco-Customer-Churn.csv
+```
+
+取得したCSVのSHA-256が次の値と一致することを確認する。Kaggle側でデータが更新されると、結果が再現できなくなるため。
+
+```text
+88be4b93fbe0cc83421af1c503794c97c342eca914c1576db7c276e61d61358a
+```
+
+### Windows
+
+PowerShellで実行する。
 
 ```powershell
 python -m venv .venv
@@ -38,7 +61,7 @@ curl.exe -fL https://www.kaggle.com/api/v1/datasets/download/blastchar/telco-cus
 Expand-Archive -LiteralPath data/telco.zip -DestinationPath data
 ```
 
-VS CodeのJupyter拡張などで [01_データ理解と探索](notebooks/01_データ理解と探索.ipynb) を開き、カーネルに `.venv` を選んで上から全セルを実行する。分割はメモリ上で行う。同じ顧客を同じグループに分けるため、元CSVの行順を維持する。
+以降はOS共通。VS CodeのJupyter拡張などで [01_データ理解と探索](notebooks/01_データ理解と探索.ipynb) を開き、カーネルに `.venv` を選んで上から全セルを実行する。分割はメモリ上で行う。同じ顧客を同じグループに分けるため、元CSVの行順を維持する。
 
 | 保存先 | 内容 |
 |---|---|
@@ -55,6 +78,10 @@ VS CodeのJupyter拡張などで [01_データ理解と探索](notebooks/01_デ�
 - [モデル比較](results/model_comparison.csv) の `cv_mean_` と `cv_std_` はしきい値0.5での5分割の平均と標準偏差。`oof_` は各顧客が検証側だったときの予測をまとめ、手法ごとに選んだしきい値で集計した結果。
 - [しきい値比較](results/threshold_comparison.csv) は5手法 × 19通りの比較。案内人数（contacted）は実際の解約者（tp）と継続者（fp）の合計。案内しなかった人のうち、解約者がfn、継続者がtn。
 - [最終評価](results/final_evaluation.csv) は選定後の1手法を、取り分けておいた2,113人で評価した結果。この結果はモデルやしきい値の選択には使わない。
+
+### Macでの再実行について
+
+2026-12-26にmacOSで01と02を全セル再実行し、上記の結果ファイル・図・ノートブックの出力をMac版に更新した。最終評価はWindows版と完全に一致し、Random Forestの交差検証値だけがわずかに変わった。差の詳細は[分析記録](results/report.md)の「付記｜Macでの再実行」を参照。Windows版の結果は、PR#1のマージコミット（`7072373`）に残っている。
 
 ## データ・参考資料
 
